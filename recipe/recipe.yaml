@@ -1,26 +1,30 @@
-{% set name = "tensorflow-datasets" %}
-{% set version = "4.8.3" %}
+schema_version: 1
+
+context:
+  version: "4.8.3"
 
 package:
-  name: {{ name|lower }}
-  version: {{ version }}
+  name: tensorflow-datasets
+  version: ${{ version }}
 
 source:
-  url: https://github.com/tensorflow/datasets/archive/refs/tags/v{{ version }}.tar.gz
+  url: https://github.com/tensorflow/datasets/archive/refs/tags/v${{ version }}.tar.gz
   sha256: 0eb74eec3a42af7f78c370796d1aae91fd54f12f0ba631bdf42a0252052fba5e
 
 build:
   number: 0
   noarch: python
-  entry_points:
-    - tfds = tensorflow_datasets.scripts.cli.main:launch_cli
-  script: {{ PYTHON }} -m pip install . -vv
+  script: ${{ PYTHON }} -m pip install . -vv
+  python:
+    entry_points:
+      - tfds = tensorflow_datasets.scripts.cli.main:launch_cli
 
 requirements:
   host:
+    - python ${{ python_min }}.*
     - pip
-    - python >=3.7
   run:
+    - python >=${{ python_min }}
     - absl-py >=1
     - dill
     - etils
@@ -37,22 +41,22 @@ requirements:
     - typing-extensions
     - importlib_resources
     - tensorflow >=2
-    - python >=3.7
     - click
     - psutil
     - dm-tree
 
-test:
-  imports:
-    - tensorflow_datasets
-    - tensorflow_datasets.audio
-  commands:
-    - pip check
-  requires:
-    - pip
+tests:
+  - python:
+      imports:
+        - tensorflow_datasets
+        - tensorflow_datasets.audio
+      pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - '*'
 
 about:
-  home: https://pypi.org/project/tensorflow-datasets/
+  homepage: https://pypi.org/project/tensorflow-datasets/
   summary: tensorflow/datasets is a library of datasets ready to use with TensorFlow.
   license: Apache-2.0
   license_file: LICENSE
