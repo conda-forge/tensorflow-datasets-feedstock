@@ -1,15 +1,15 @@
 schema_version: 1
 
 context:
-  version: "4.8.3"
+  version: "4.9.10"
 
 package:
   name: tensorflow-datasets
   version: ${{ version }}
 
 source:
-  url: https://github.com/tensorflow/datasets/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: 0eb74eec3a42af7f78c370796d1aae91fd54f12f0ba631bdf42a0252052fba5e
+  url: https://files.pythonhosted.org/packages/source/t/tensorflow-datasets/tensorflow_datasets-${{ version }}.tar.gz
+  sha256: c681c9b0e5de2acbec79ece2ad41712dfda3f1bfdb3ffc34d5c0afd786eba0f6
 
 build:
   number: 0
@@ -23,27 +23,40 @@ requirements:
   host:
     - python ${{ python_min }}.*
     - pip
+    - setuptools
+    - wheel
+    - packaging
   run:
     - python >=${{ python_min }}
-    - absl-py >=1
-    - dill
-    - etils
-    - zipp
+    - absl-py
+    - array-record >=0.5.0
+    - dm-tree
+    - etils >=1.9.1
+    - immutabledict
     - numpy
     - promise
-    - protobuf >=3.12.2
+    - protobuf >=3.20
+    - psutil
+    - pyarrow
     - requests >=2.19.0
-    - wrapt
+    - simple-parsing
     - tensorflow-metadata
     - termcolor
     - toml
     - tqdm
-    - typing-extensions
+    - wrapt
+    # etils[edc,enp,epath,epy,etree] extras, which the etils package doesn't pull in
+    - einops
+    - fsspec
+    - typing_extensions
+    - zipp
+    # imported at runtime on all Python versions, but only declared upstream for <3.9
     - importlib_resources
-    - tensorflow >=2
-    - click
-    - psutil
-    - dm-tree
+    # imported unconditionally by the tfds CLI, but only declared in upstream's extras
+    - apache-beam
+    - mlcroissant >=1.0.9
+    # tensorflow extra
+    - tensorflow >=2.1
 
 tests:
   - python:
@@ -54,9 +67,11 @@ tests:
       python_version:
         - ${{ python_min }}.*
         - '*'
+  - script:
+      - tfds --help
 
 about:
-  homepage: https://pypi.org/project/tensorflow-datasets/
+  homepage: https://github.com/tensorflow/datasets
   summary: tensorflow/datasets is a library of datasets ready to use with TensorFlow.
   license: Apache-2.0
   license_file: LICENSE
